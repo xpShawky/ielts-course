@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#3b3a80"><title>كورس الإنجليزي</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:400 1.1rem/1.7 "Segoe UI",Tahoma,sans-serif;background:#fff;color:#1c1c28}
+form{width:min(340px,88vw);display:none}form.on{display:block}h1{font-size:1.5rem;margin:0 0 6px}p{margin:0 0 16px;color:#5a5a70}
+input{width:100%;box-sizing:border-box;font:600 1.25rem/1 Consolas,monospace;direction:ltr;text-align:center;padding:14px;border:1px solid #bbb;border-radius:10px}
+button{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:10px;background:#3b3a80;color:#fff;font:600 1.1rem inherit;cursor:pointer}
+#m{color:#b93027;min-height:1.7em;margin:8px 0 0}#w{color:#5a5a70}</style></head>
+<body><div id="w">بيفتح...</div><form id="f"><h1>كورس الإنجليزي</h1><p>اكتب اسمك الأول، مرة واحدة على الجهاز ده.</p><input id="c" aria-label="اسمك" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button>افتح</button><p id="m" role="alert"></p></form>
+<script>
+(async()=>{
+const PAGE="u03",SALT="av5hQvrU8QN7f0kkaTtK+w==",ITER=200000,KK="pet:key",f=document.getElementById("f"),w=document.getElementById("w"),m=document.getElementById("m");
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const word=s=>s.trim().toLowerCase().replace(/[أإآا]/g,"a").replace(/ح/g,"h").replace(/م/g,"m").replace(/د/g,"d").replace(/[^a-z]/g,"").replace(/e/g,"");
+const imp=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+const derive=async code=>{const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:un(SALT),iterations:ITER},k,256))};
+const file=async(key,url)=>{const r=await fetch(url);if(!r.ok)throw new Error("net");const b=new Uint8Array(await r.arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},key,b.subarray(12)))};
+const open_=async raw=>{const key=await imp(raw),html=new TextDecoder().decode(await file(key,"p/"+PAGE+".bin"));
+  window.PET_FILE=u=>file(key,u);const hash=location.hash;document.open();document.write(html);document.close();
+  if(hash.length>1){const go=()=>{const e=document.getElementById(decodeURIComponent(hash.slice(1)));if(e)e.scrollIntoView()};setTimeout(go,300)}};
+const show=t=>{w.remove();f.className="on";m.textContent=t||""};
+f.onsubmit=async e=>{e.preventDefault();m.textContent="لحظة...";const raw=await derive(word(document.getElementById("c").value));
+  try{await file(await imp(raw),"p/"+PAGE+".bin")}catch(x){m.textContent=x.message==="net"?"مفيش نت.":"مش هو ده. جرّب تاني.";return}
+  localStorage.setItem(KK,btoa(String.fromCharCode(...raw)));await open_(raw)};
+const s=localStorage.getItem(KK);if(!s)return show();
+try{await open_(un(s))}catch(x){show(x.message==="net"?"الصفحة دي محتاجة نت أول مرة تفتحها.":"")}
+})();
+</script></body></html>
