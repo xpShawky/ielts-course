@@ -1,5 +1,5 @@
 /* offline: the newest page when there is a connection, the saved copy when there is none. Recordings never change, so the saved copy is used first. */
-const C="course-v1",V="cf114e5681";
+const C="course-v1",V="0ad9c6b9fb";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
